@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Waste Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🌱 About</h2>
+        <p>
+            AI-based system that classifies waste images
+            and guides proper disposal.
+        </p>
+
+        <h2>Categories</h2>
+        <ul>
+            <li>♻️ Recyclable</li>
+            <li>🍌 Organic</li>
+            <li>🗑️ Non-Recyclable</li>
+        </ul>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+        <div class="header">🌿 Smart Waste Classifier</div>
+
+        <!-- Upload Card -->
+        <div class="card">
+            <h3>📤 Upload Waste Image</h3>
+
+            <div class="drop-area" id="drop-area">
+                <p>Drag & Drop image here<br>or click to select</p>
+                <input type="file" id="fileInput" name="image" form="uploadForm" required>
+            </div>
+
+            <form id="uploadForm" method="POST" enctype="multipart/form-data" onsubmit="showSpinner()">
+                <button type="submit">Analyze Waste</button>
+                <button type="button" class="reset-btn" onclick="resetPage()">Reset</button>
+            </form>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="spinner" class="spinner">
+            <div class="loader"></div>
+            <p>Analyzing image...</p>
+        </div>
+
+        <!-- Image Preview -->
+        {% if image_path %}
+        <div class="card preview">
+            <h3>🖼️ Uploaded Image</h3>
+            <img src="{{ image_path }}">
+        </div>
+        {% endif %}
+
+        <!-- Result -->
+        {% if prediction %}
+        <div class="card result {{ category_class }}">
+
+            <h3>
+                {% if category_class == "recyclable" %} ♻️
+                {% elif category_class == "organic" %} 🍌
+                {% else %} 🗑️
+                {% endif %}
+                Result
+            </h3>
+
+            <p><strong>Predicted Waste Type:</strong> {{ prediction }}</p>
+            <p><strong>Category:</strong> {{ category }}</p>
+
+            <p><strong>Confidence:</strong> {{ confidence }}</p>
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: {{ confidence }}"></div>
+            </div>
+
+            <div class="suggestion">
+                {{ suggestion }}
+            </div>
+
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+function showSpinner() {
+    document.getElementById("spinner").style.display = "block";
+}
+
+function resetPage() {
+    window.location.href = "/";
+}
+
+// Drag & Drop logic
+const dropArea = document.getElementById("drop-area");
+const fileInput = document.getElementById("fileInput");
+
+dropArea.addEventListener("click", () => fileInput.click());
+
+dropArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropArea.classList.add("active");
+});
+
+dropArea.addEventListener("dragleave", () => {
+    dropArea.classList.remove("active");
+});
+
+dropArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropArea.classList.remove("active");
+    fileInput.files = e.dataTransfer.files;
+});
+</script>
+
+</body>
+</html>
